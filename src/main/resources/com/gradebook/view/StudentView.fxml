@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox alignment="TOP_CENTER" prefHeight="550.0" prefWidth="750.0" spacing="20.0" stylesheets="@css/style.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.gradebook.controller.StudentController">
+    <padding>
+        <Insets bottom="30.0" left="40.0" right="40.0" top="30.0" />
+    </padding>
+    <children>
+        <Label fx:id="welcomeLabel" styleClass="header-label" text="Кабінет студента" />
+
+        <StackPane VBox.vgrow="ALWAYS">
+            <children>
+
+                <VBox fx:id="subjectsListContainer" spacing="15.0">
+                    <children>
+                        <ScrollPane fitToWidth="true" style="-fx-background-color: transparent; -fx-background: transparent;" VBox.vgrow="ALWAYS">
+                            <content>
+                                <VBox fx:id="subjectsContainer" spacing="15.0">
+                                    <padding>
+                                        <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                                    </padding>
+                                </VBox>
+                            </content>
+                        </ScrollPane>
+                    </children>
+                </VBox>
+
+                <VBox fx:id="subjectDetailsContainer" managed="false" spacing="15.0" visible="false">
+                    <children>
+                        <HBox alignment="CENTER_LEFT" spacing="15.0">
+                            <children>
+                                <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#handleBackToList" styleClass="button" text="← Назад" />
+                                <Label fx:id="detailSubjectLabel" minWidth="-Infinity" styleClass="subject-title" text="Назва предмету" />
+                                <HBox HBox.hgrow="ALWAYS" />
+                                <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#handleExportToExcel" styleClass="button" text="Експорт в Excel" />
+                            </children>
+                        </HBox>
+
+                        <TableView fx:id="gradesTable" VBox.vgrow="ALWAYS">
+                            <columns>
+                                <TableColumn fx:id="colDate" prefWidth="250.0" text="Дата виставлення" />
+                                <TableColumn fx:id="colGrade" prefWidth="300.0" text="Оцінка" />
+                            </columns>
+                        </TableView>
+                    </children>
+                </VBox>
+
+            </children>
+        </StackPane>
+
+        <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#handleLogout" styleClass="danger-button" text="Вийти з акаунта" />
+    </children>
+</VBox>

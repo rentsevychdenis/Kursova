@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane prefHeight="600.0" prefWidth="800.0" stylesheets="@css/style.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.gradebook.controller.TeacherController">
+    <top>
+        <VBox alignment="CENTER" BorderPane.alignment="CENTER">
+            <padding>
+                <Insets bottom="20.0" left="20.0" right="20.0" top="30.0" />
+            </padding>
+            <children>
+                <Label styleClass="header-label" text="Панель Викладача (Журнал оцінок)" />
+            </children>
+        </VBox>
+    </top>
+    <center>
+        <VBox spacing="15.0" BorderPane.alignment="CENTER">
+            <padding>
+                <Insets bottom="10.0" left="40.0" right="40.0" top="0.0" />
+            </padding>
+            <children>
+                <HBox alignment="CENTER_LEFT" spacing="15.0">
+                    <children>
+                        <Label style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #444444;" text="Успішність студентів" />
+                        <HBox HBox.hgrow="ALWAYS" />
+
+                        <ComboBox fx:id="groupFilterComboBox" prefHeight="35.0" prefWidth="150.0" promptText="Оберіть групу" styleClass="input-field" />
+
+                        <TextField fx:id="searchField" prefHeight="35.0" prefWidth="250.0" promptText="🔍 Пошук студента" styleClass="input-field" />
+                    </children>
+                </HBox>
+
+                <TableView fx:id="gradeTable" prefHeight="300.0" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colStudent" prefWidth="180.0" text="Студент" />
+                        <TableColumn fx:id="colGroup" prefWidth="100.0" text="Група" /> <TableColumn fx:id="colSubject" prefWidth="150.0" text="Предмет" />
+                        <TableColumn fx:id="colGrade" prefWidth="75.0" text="Оцінка" />
+                        <TableColumn fx:id="colDate" prefWidth="120.0" text="Дата" />
+                    </columns>
+                </TableView>
+
+                <HBox alignment="CENTER_RIGHT">
+                    <children>
+                        <Button mnemonicParsing="false" onAction="#handleDeleteSelectedGrade" styleClass="danger-button" text="Видалити обрану оцінку" />
+                    </children>
+                </HBox>
+
+                <HBox alignment="CENTER" spacing="15.0" style="-fx-background-color: white; -fx-background-radius: 8px; -fx-padding: 20px; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.05), 10, 0, 0, 2);">
+                    <children>
+                        <TextField fx:id="studentField" prefHeight="35.0" prefWidth="180.0" promptText="Логін студента..." styleClass="input-field" />
+                        <TextField fx:id="subjectField" prefHeight="35.0" prefWidth="180.0" promptText="Назва предмету..." styleClass="input-field" />
+                        <TextField fx:id="gradeField" prefHeight="35.0" prefWidth="100.0" promptText="Оцінка..." styleClass="input-field" />
+                        <Button mnemonicParsing="false" onAction="#handleAddGrade" prefHeight="35.0" styleClass="button" text="Виставити" />
+                    </children>
+                </HBox>
+
+                <HBox spacing="10" alignment="CENTER">
+                    <children>
+                        <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#handleAddGrade" prefHeight="35.0" styleClass="button" text="Виставити" />
+                        <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#handleUpdateGrade" prefHeight="35.0" styleClass="button" text="Оновити" />
+                    </children>
+                </HBox>
+
+                <Label fx:id="statusLabel" style="-fx-text-fill: #2ECC71; -fx-font-weight: bold;" />
+            </children>
+        </VBox>
+    </center>
+    <bottom>
+        <VBox alignment="CENTER_RIGHT" BorderPane.alignment="CENTER">
+            <children>
+                <Button mnemonicParsing="false" onAction="#handleLogout" styleClass="danger-button" text="Вийти з системи">
+                    <VBox.margin>
+                        <Insets bottom="30.0" right="40.0" top="10.0" />
+                    </VBox.margin>
+                </Button>
+            </children>
+        </VBox>
+    </bottom>
+</BorderPane>

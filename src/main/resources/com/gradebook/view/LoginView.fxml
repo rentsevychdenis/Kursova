@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox alignment="CENTER" prefHeight="350.0" prefWidth="400.0" spacing="20.0" stylesheets="@css/style.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.gradebook.controller.LoginController">
+    <padding>
+        <Insets bottom="40.0" left="40.0" right="40.0" top="40.0" />
+    </padding>
+    <children>
+        <Label styleClass="header-label" text="Електронний журнал" />
+
+        <Label text="Авторизація" style="-fx-text-fill: #666666; -fx-font-size: 14px; -fx-padding: 0 0 10 0;" />
+
+        <VBox alignment="CENTER" maxWidth="280.0" spacing="15.0">
+            <children>
+                <TextField fx:id="usernameField" prefHeight="35.0" promptText="Введіть логін..." styleClass="input-field" />
+                <PasswordField fx:id="passwordField" prefHeight="35.0" promptText="Введіть пароль..." styleClass="input-field" />
+                <Button mnemonicParsing="false" onAction="#handleLoginButtonAction" prefHeight="40.0" prefWidth="280.0" styleClass="button" text="УВІЙТИ" />
+            </children>
+        </VBox>
+
+        <Label fx:id="errorLabel" style="-fx-text-fill: #E74C3C; -fx-font-weight: bold;" />
+    </children>
+</VBox>
