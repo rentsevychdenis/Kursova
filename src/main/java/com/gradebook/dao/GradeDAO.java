@@ -11,14 +11,15 @@ import java.util.List;
 public class GradeDAO {
 
     public GradeDAO() {
+        // Оновлено під PostgreSQL: SERIAL замість AUTOINCREMENT, VARCHAR замість TEXT
         String query = "CREATE TABLE IF NOT EXISTS grades (" +
-                "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                "student_username TEXT NOT NULL, " +
-                "subject TEXT NOT NULL, " +
+                "id SERIAL PRIMARY KEY, " +
+                "student_username VARCHAR(50) NOT NULL, " +
+                "subject VARCHAR(100) NOT NULL, " +
                 "grade_value REAL NOT NULL, " +
-                "control_type TEXT, " +
-                "teacher_username TEXT, " +
-                "date_graded TEXT)";
+                "control_type VARCHAR(50), " +
+                "teacher_username VARCHAR(50), " +
+                "date_graded VARCHAR(50))";
         try (Connection conn = DatabaseConnection.getConnection();
              Statement stmt = conn.createStatement()) {
             stmt.execute(query);
@@ -27,15 +28,15 @@ public class GradeDAO {
 
     public List<Grade> getAllGrades() {
         List<Grade> grades = new ArrayList<>();
-        // Використовуємо LEFT JOIN, щоб "підтягнути" групу з таблиці users
-        String query = "SELECT g.*, u.studentGroup " +
+        // Оновлено studentGroup на student_group
+        String query = "SELECT g.*, u.student_group " +
                 "FROM grades g " +
                 "LEFT JOIN users u ON g.student_username = u.username";
         try (Connection conn = DatabaseConnection.getConnection();
              Statement stmt = conn.createStatement();
              ResultSet rs = stmt.executeQuery(query)) {
             while (rs.next()) {
-                String group = rs.getString("studentGroup");
+                String group = rs.getString("student_group"); // Зчитуємо з нової назви колонки
                 if (group == null) group = "Немає групи";
 
                 grades.add(new Grade(
@@ -55,7 +56,8 @@ public class GradeDAO {
 
     public List<Grade> getStudentGrades(String studentUsername) {
         List<Grade> grades = new ArrayList<>();
-        String query = "SELECT g.*, u.studentGroup " +
+        // Оновлено studentGroup на student_group
+        String query = "SELECT g.*, u.student_group " +
                 "FROM grades g " +
                 "LEFT JOIN users u ON g.student_username = u.username " +
                 "WHERE g.student_username = ?";
@@ -64,7 +66,7 @@ public class GradeDAO {
             pstmt.setString(1, studentUsername);
             ResultSet rs = pstmt.executeQuery();
             while (rs.next()) {
-                String group = rs.getString("studentGroup");
+                String group = rs.getString("student_group"); // Зчитуємо з нової назви колонки
                 if (group == null) group = "Немає групи";
 
                 grades.add(new Grade(
@@ -82,18 +84,39 @@ public class GradeDAO {
         return grades;
     }
 
+    // --- ОНОВЛЕНО: Тепер перевіряє, чи існує студент у базі ---
     public boolean addGrade(String student, String subject, double grade, String controlType, String teacher, String date) {
-        String query = "INSERT INTO grades (student_username, subject, grade_value, control_type, teacher_username, date_graded) VALUES (?, ?, ?, ?, ?, ?)";
+        String checkQuery = "SELECT 1 FROM users WHERE username = ?";
+        String insertQuery = "INSERT INTO grades (student_username, subject, grade_value, control_type, teacher_username, date_graded) VALUES (?, ?, ?, ?, ?, ?)";
+
         try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(query)) {
-            pstmt.setString(1, student);
-            pstmt.setString(2, subject);
-            pstmt.setDouble(3, grade);
-            pstmt.setString(4, controlType);
-            pstmt.setString(5, teacher);
-            pstmt.setString(6, date);
-            return pstmt.executeUpdate() > 0;
-        } catch (Exception e) { return false; }
+             PreparedStatement checkStmt = conn.prepareStatement(checkQuery)) {
+
+            // 1. Перевіряємо, чи є такий користувач у таблиці users
+            checkStmt.setString(1, student);
+            try (ResultSet rs = checkStmt.executeQuery()) {
+                if (!rs.next()) {
+                    // Якщо результат порожній, студента не існує!
+                    System.out.println("Помилка БД: Користувача з логіном '" + student + "' не знайдено.");
+                    return false;
+                }
+            }
+
+            // 2. Якщо ми дійшли сюди, значить студент існує. Записуємо оцінку!
+            try (PreparedStatement insertStmt = conn.prepareStatement(insertQuery)) {
+                insertStmt.setString(1, student);
+                insertStmt.setString(2, subject);
+                insertStmt.setDouble(3, grade);
+                insertStmt.setString(4, controlType);
+                insertStmt.setString(5, teacher);
+                insertStmt.setString(6, date);
+                return insertStmt.executeUpdate() > 0;
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
     }
 
     public boolean deleteGrade(int id) {
@@ -105,7 +128,7 @@ public class GradeDAO {
         } catch (Exception e) { return false; }
     }
 
-    // --- НОВИЙ МЕТОД ДЛЯ ОНОВЛЕННЯ ОЦІНКИ В БАЗІ ДАНИХ ---
+    // --- МЕТОД ДЛЯ ОНОВЛЕННЯ ОЦІНКИ В БАЗІ ДАНИХ ---
     public boolean updateGrade(int id, double newValue, String newControlType) {
         String query = "UPDATE grades SET grade_value = ?, control_type = ? WHERE id = ?";
         try (Connection conn = DatabaseConnection.getConnection();

@@ -34,7 +34,7 @@
                     <children>
                         <Label style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #444444;" text="Список користувачів системи" />
                         <StackPane HBox.hgrow="ALWAYS" />
-                        <TextField fx:id="searchField" prefHeight="35.0" prefWidth="250.0" promptText="Пошук" styleClass="input-field" />
+                        <TextField fx:id="searchField" prefHeight="35.0" prefWidth="250.0" promptText="🔍 Пошук" styleClass="input-field" />
                     </children>
                 </HBox>
 
@@ -44,7 +44,7 @@
                         <TableColumn fx:id="colUsername" prefWidth="200.0" text="Логін" />
                         <TableColumn fx:id="colRole" prefWidth="130.0" text="Роль" />
                         <TableColumn fx:id="colSubject" prefWidth="160.0" text="Предмет" />
-                        <TableColumn fx:id="colGroup" prefWidth="150.0" text="Група" />
+                        <TableColumn fx:id="colGroup" prefWidth="150.0" text="Клас" />
                     </columns>
                 </TableView>
 
@@ -62,7 +62,7 @@
 
                         <StackPane>
                             <TextField fx:id="newSubjectField" prefHeight="35.0" prefWidth="140.0" promptText="Предмет" styleClass="input-field" />
-                            <TextField fx:id="newGroupField" prefHeight="35.0" prefWidth="140.0" promptText="Група" styleClass="input-field" />
+                            <TextField fx:id="newGroupField" prefHeight="35.0" prefWidth="140.0" promptText="Клас" styleClass="input-field" />
                         </StackPane>
 
                         <Button mnemonicParsing="false" onAction="#handleAddUser" prefHeight="35.0" styleClass="button" text="Додати" />

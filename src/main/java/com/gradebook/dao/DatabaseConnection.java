@@ -6,44 +6,60 @@ import java.sql.SQLException;
 import java.sql.Statement;
 
 public class DatabaseConnection {
-    private static final String URL = "jdbc:sqlite:gradebook.db";
+    // Твої дані для підключення через Pooler (IPv4)
+    private static final String HOST = "aws-1-eu-central-1.pooler.supabase.com";
+    private static final String PORT = "6543";
+    private static final String DB_NAME = "postgres";
+    private static final String USER = "postgres.folsmxtpsovanpiokbrv";
+
+    // !!! ВПИШИ СВІЙ ПАРОЛЬ ТУТ !!!
+    private static final String PASSWORD = "wkw321nmb645ker098";
+
+    // Рядок підключення для PostgreSQL
+    private static final String URL = "jdbc:postgresql://" + HOST + ":" + PORT + "/" + DB_NAME + "?prepareThreshold=0";
 
     public static Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(URL);
+        return DriverManager.getConnection(URL, USER, PASSWORD);
     }
 
     public static void initializeDatabase() {
-        // Оновлений запит для створення таблиці (з колонкою studentGroup)
+        // Створення таблиці користувачів (PostgreSQL синтаксис)
         String createUsersTable = "CREATE TABLE IF NOT EXISTS users (" +
-                "id INTEGER PRIMARY KEY AUTOINCREMENT," +
-                "username TEXT UNIQUE NOT NULL," +
-                "password TEXT NOT NULL," +
-                "role TEXT NOT NULL," +
-                "subject TEXT," +
-                "studentGroup TEXT" + // <--- НОВА КОЛОНКА
+                "id SERIAL PRIMARY KEY," +
+                "username VARCHAR(50) UNIQUE NOT NULL," +
+                "password VARCHAR(255) NOT NULL," +
+                "role VARCHAR(20) NOT NULL," +
+                "subject VARCHAR(100)," +
+                "student_group VARCHAR(20)" +
                 ");";
+
+        // Створення таблиці оцінок
+        String createGradesTable = "CREATE TABLE IF NOT EXISTS grades (" +
+                "id SERIAL PRIMARY KEY," +
+                "student_username VARCHAR(50) NOT NULL," +
+                "subject VARCHAR(100) NOT NULL," +
+                "grade_value REAL NOT NULL," +
+                "control_type VARCHAR(50)," +
+                "teacher_username VARCHAR(50)," +
+                "date_graded VARCHAR(50)" +
+                ");";
+
+        // Додавання адміна за замовчуванням
+        String insertAdmin = "INSERT INTO users (username, password, role) " +
+                "VALUES ('admin', 'admin123', 'ADMIN') " +
+                "ON CONFLICT (username) DO NOTHING;";
 
         try (Connection conn = getConnection();
              Statement stmt = conn.createStatement()) {
 
-            // 1. Створюємо таблицю (якщо бази ще немає)
             stmt.execute(createUsersTable);
+            stmt.execute(createGradesTable);
+            stmt.execute(insertAdmin);
 
-            // 2. ХИТРИЙ ТРЮК: Оновлюємо існуючу таблицю
-            // Пробуємо додати нову колонку. Якщо вона вже є, помилку просто ігноруємо.
-            try {
-                stmt.execute("ALTER TABLE users ADD COLUMN studentGroup TEXT;");
-                System.out.println("Колонку studentGroup успішно додано до бази!");
-            } catch (SQLException e) {
-                // Все добре, колонка вже існує
-            }
 
-            // 3. Створення адміна
-            stmt.execute("INSERT OR IGNORE INTO users (username, password, role) VALUES ('admin', 'admin123', 'ADMIN');");
-
-            System.out.println("База даних успішно ініціалізована!");
         } catch (SQLException e) {
-            System.out.println("Помилка ініціалізації БД: " + e.getMessage());
+            System.err.println("ПОМИЛКА підключення до Supabase: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 }

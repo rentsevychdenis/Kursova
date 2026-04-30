@@ -5,6 +5,7 @@ import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.image.Image; // Додано імпорт для іконки
 import javafx.stage.Stage;
 
 import java.io.IOException;
@@ -23,6 +24,17 @@ public class App extends Application {
         Parent root = fxmlLoader.load();
 
         Scene scene = new Scene(root, 400, 300);
+
+        // --- ДОДАЄМО ІКОНКУ ВІКНА ---
+        try {
+            // Шукаємо файл icon.png у папці src/main/resources/images/
+            Image applicationIcon = new Image(getClass().getResourceAsStream("/images/logo.png"));
+            stage.getIcons().add(applicationIcon);
+        } catch (Exception e) {
+            System.out.println("Помилка завантаження іконки. Перевірте, чи існує файл src/main/resources/images/logo.png");
+        }
+        // -----------------------------
+
         stage.setTitle("Електронний журнал успішності - Авторизація");
         stage.setScene(scene);
         stage.setResizable(false);
@@ -37,7 +49,6 @@ public class App extends Application {
     }
 
     public static void main(String[] args) {
-
         launch();
     }
 }

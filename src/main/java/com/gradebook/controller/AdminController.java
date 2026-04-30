@@ -10,9 +10,11 @@ import javafx.collections.transformation.SortedList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
+import javafx.scene.control.Alert.AlertType;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Optional;
 
 public class AdminController {
 
@@ -74,6 +76,10 @@ public class AdminController {
         if (newSubjectField != null) newSubjectField.setVisible(false);
         if (newGroupField != null) newGroupField.setVisible(false);
 
+        // Очищаємо статус на старті
+        statusLabel.setText("");
+        statusLabel.setStyle("-fx-background-color: transparent;");
+
         // Динамічна логіка показу полів залежно від ролі
         roleComboBox.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
             if ("TEACHER".equals(newValue)) {
@@ -85,7 +91,7 @@ public class AdminController {
             } else if ("STUDENT".equals(newValue)) {
                 if (newGroupField != null) {
                     newGroupField.setVisible(true);
-                    newGroupField.setPromptText("Введіть групу (напр. КН-21)");
+                    newGroupField.setPromptText("Введіть клас");
                 }
                 if (newSubjectField != null) newSubjectField.setVisible(false);
             } else {
@@ -106,7 +112,7 @@ public class AdminController {
         setupSearch(userList);
     }
 
-    // --- НОВИЙ МЕТОД: ЛОГІКА ПОШУКУ ТА ФІЛЬТРАЦІЇ ---
+    // --- ЛОГІКА ПОШУКУ ТА ФІЛЬТРАЦІЇ ---
     private void setupSearch(ObservableList<User> userList) {
         FilteredList<User> filteredData = new FilteredList<>(userList, b -> true);
 
@@ -118,20 +124,13 @@ public class AdminController {
 
                 String lowerCaseFilter = newValue.toLowerCase();
 
-                // Пошук за логіном
                 if (user.getUsername() != null && user.getUsername().toLowerCase().contains(lowerCaseFilter)) {
                     return true;
-                }
-                // Пошук за роллю
-                else if (user.getRole() != null && user.getRole().toLowerCase().contains(lowerCaseFilter)) {
+                } else if (user.getRole() != null && user.getRole().toLowerCase().contains(lowerCaseFilter)) {
                     return true;
-                }
-                // Пошук за предметом
-                else if (user.getSubject() != null && user.getSubject().toLowerCase().contains(lowerCaseFilter)) {
+                } else if (user.getSubject() != null && user.getSubject().toLowerCase().contains(lowerCaseFilter)) {
                     return true;
-                }
-                // Пошук за групою
-                else if (user.getStudentGroup() != null && user.getStudentGroup().toLowerCase().contains(lowerCaseFilter)) {
+                } else if (user.getStudentGroup() != null && user.getStudentGroup().toLowerCase().contains(lowerCaseFilter)) {
                     return true;
                 }
 
@@ -144,6 +143,30 @@ public class AdminController {
         userTable.setItems(sortedData);
     }
 
+    // --- Зручний метод для красивих повідомлень ---
+    private void showStatus(String message, boolean isError) {
+        statusLabel.setText(message);
+        if (isError) {
+            // Червоний стиль (Помилка)
+            statusLabel.setStyle("-fx-text-fill: #D8000C; " +
+                    "-fx-background-color: #FFBABA; " +
+                    "-fx-border-color: #D8000C; " +
+                    "-fx-padding: 8px 15px; " +
+                    "-fx-background-radius: 5px; " +
+                    "-fx-border-radius: 5px; " +
+                    "-fx-font-weight: bold;");
+        } else {
+            // Зелений стиль (Успіх)
+            statusLabel.setStyle("-fx-text-fill: #270; " +
+                    "-fx-background-color: #DFF2BF; " +
+                    "-fx-border-color: #270; " +
+                    "-fx-padding: 8px 15px; " +
+                    "-fx-background-radius: 5px; " +
+                    "-fx-border-radius: 5px; " +
+                    "-fx-font-weight: bold;");
+        }
+    }
+
     @FXML
     void handleAddUser(ActionEvent event) {
         String username = newUsernameField.getText().trim();
@@ -153,23 +176,20 @@ public class AdminController {
         String studentGroup = null;
 
         if (username.isEmpty() || password.isEmpty() || role == null) {
-            statusLabel.setStyle("-fx-text-fill: red;");
-            statusLabel.setText("Помилка: заповніть всі поля!");
+            showStatus("Помилка: Заповніть всі поля!", true);
             return;
         }
 
         if ("TEACHER".equals(role)) {
             subject = (newSubjectField != null) ? newSubjectField.getText().trim() : null;
             if (subject == null || subject.isEmpty()) {
-                statusLabel.setStyle("-fx-text-fill: red;");
-                statusLabel.setText("Помилка: вкажіть предмет!");
+                showStatus("Помилка: Вкажіть предмет!", true);
                 return;
             }
         } else if ("STUDENT".equals(role)) {
             studentGroup = (newGroupField != null) ? newGroupField.getText().trim() : null;
             if (studentGroup == null || studentGroup.isEmpty()) {
-                statusLabel.setStyle("-fx-text-fill: red;");
-                statusLabel.setText("Помилка: вкажіть групу!");
+                showStatus("Помилка: Вкажіть клас!", true);
                 return;
             }
         }
@@ -177,16 +197,47 @@ public class AdminController {
         boolean isAdded = userDAO.addUser(username, password, role, subject, studentGroup);
 
         if (isAdded) {
-            statusLabel.setStyle("-fx-text-fill: green;");
-            statusLabel.setText("Користувача додано!");
+            showStatus("Користувача додано!", false);
             newUsernameField.clear();
             newPasswordField.clear();
             if (newSubjectField != null) newSubjectField.clear();
             if (newGroupField != null) newGroupField.clear();
             loadUsers();
         } else {
-            statusLabel.setStyle("-fx-text-fill: red;");
-            statusLabel.setText("Помилка: логін вже зайнятий.");
+            showStatus("Помилка: Логін вже зайнятий.", true);
+        }
+    }
+
+    @FXML
+    void handleDeleteSelectedUser(ActionEvent event) {
+        User selectedUser = userTable.getSelectionModel().getSelectedItem();
+        if (selectedUser == null) {
+            showStatus("Оберіть користувача!", true);
+            return;
+        }
+
+        String currentAdmin = com.gradebook.model.UserSession.getCurrentUser().getUsername();
+        if (selectedUser.getUsername().equals(currentAdmin)) {
+            showStatus("Не можна видалити себе!", true);
+            return;
+        }
+
+        // Залишаємо вікно підтвердження для безпеки
+        Alert confirmAlert = new Alert(AlertType.CONFIRMATION);
+        confirmAlert.setTitle("Підтвердження дії");
+        confirmAlert.setHeaderText(null);
+        confirmAlert.setContentText("Ви дійсно хочете назавжди видалити користувача '" + selectedUser.getUsername() + "'?");
+
+        Optional<ButtonType> result = confirmAlert.showAndWait();
+        if (result.isPresent() && result.get() == ButtonType.OK) {
+
+            // Якщо адмін натиснув "ОК", видаляємо
+            if (userDAO.deleteUser(selectedUser.getUsername())) {
+                showStatus("Користувача видалено!", false);
+                loadUsers();
+            } else {
+                showStatus("Помилка видалення.", true);
+            }
         }
     }
 
@@ -196,32 +247,6 @@ public class AdminController {
             App.changeScene("/com/gradebook/view/LoginView.fxml", "Електронний журнал - Авторизація");
         } catch (IOException e) {
             e.printStackTrace();
-        }
-    }
-
-    @FXML
-    void handleDeleteSelectedUser(ActionEvent event) {
-        User selectedUser = userTable.getSelectionModel().getSelectedItem();
-        if (selectedUser == null) {
-            statusLabel.setStyle("-fx-text-fill: red;");
-            statusLabel.setText("Оберіть користувача!");
-            return;
-        }
-
-        String currentAdmin = com.gradebook.model.UserSession.getCurrentUser().getUsername();
-        if (selectedUser.getUsername().equals(currentAdmin)) {
-            statusLabel.setStyle("-fx-text-fill: red;");
-            statusLabel.setText("Не можна видалити себе!");
-            return;
-        }
-
-        if (userDAO.deleteUser(selectedUser.getUsername())) {
-            statusLabel.setStyle("-fx-text-fill: green;");
-            statusLabel.setText("Користувача видалено!");
-            loadUsers();
-        } else {
-            statusLabel.setStyle("-fx-text-fill: red;");
-            statusLabel.setText("Помилка видалення.");
         }
     }
 }

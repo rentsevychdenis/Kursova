@@ -2,7 +2,6 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
-<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
@@ -13,14 +12,25 @@
 
 <BorderPane prefHeight="600.0" prefWidth="800.0" stylesheets="@css/style.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.gradebook.controller.TeacherController">
     <top>
-        <VBox alignment="CENTER" BorderPane.alignment="CENTER">
+        <BorderPane BorderPane.alignment="CENTER">
             <padding>
-                <Insets bottom="20.0" left="20.0" right="20.0" top="30.0" />
+                <Insets bottom="20.0" left="40.0" right="40.0" top="30.0" />
             </padding>
-            <children>
-                <Label styleClass="header-label" text="Панель Викладача (Журнал оцінок)" />
-            </children>
-        </VBox>
+            <left>
+                <Button mnemonicParsing="false" onAction="#handleBack" styleClass="button" text="Назад до класів" BorderPane.alignment="CENTER" />
+            </left>
+            <center>
+                <VBox alignment="CENTER" spacing="5.0" BorderPane.alignment="CENTER">
+                    <children>
+                        <Label styleClass="header-label" text="Панель Викладача" />
+                        <Label fx:id="groupTitleLabel" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #4A6E91;" text="Клас: ..." />
+                    </children>
+                </VBox>
+            </center>
+            <right>
+                <Button mnemonicParsing="false" text="Назад до класів" visible="false" BorderPane.alignment="CENTER" />
+            </right>
+        </BorderPane>
     </top>
     <center>
         <VBox spacing="15.0" BorderPane.alignment="CENTER">
@@ -30,19 +40,18 @@
             <children>
                 <HBox alignment="CENTER_LEFT" spacing="15.0">
                     <children>
-                        <Label style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #444444;" text="Успішність студентів" />
+                        <Label style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #444444;" text="Успішність учнів класу" />
                         <HBox HBox.hgrow="ALWAYS" />
 
-                        <ComboBox fx:id="groupFilterComboBox" prefHeight="35.0" prefWidth="150.0" promptText="Оберіть групу" styleClass="input-field" />
-
-                        <TextField fx:id="searchField" prefHeight="35.0" prefWidth="250.0" promptText="🔍 Пошук студента" styleClass="input-field" />
+                        <TextField fx:id="searchField" prefHeight="35.0" prefWidth="250.0" promptText="🔍 Пошук учня" styleClass="input-field" />
                     </children>
                 </HBox>
 
                 <TableView fx:id="gradeTable" prefHeight="300.0" VBox.vgrow="ALWAYS">
                     <columns>
-                        <TableColumn fx:id="colStudent" prefWidth="180.0" text="Студент" />
-                        <TableColumn fx:id="colGroup" prefWidth="100.0" text="Група" /> <TableColumn fx:id="colSubject" prefWidth="150.0" text="Предмет" />
+                        <TableColumn fx:id="colStudent" prefWidth="180.0" text="Учень" />
+                        <TableColumn fx:id="colGroup" prefWidth="100.0" text="Клас" />
+                        <TableColumn fx:id="colSubject" prefWidth="150.0" text="Предмет" />
                         <TableColumn fx:id="colGrade" prefWidth="75.0" text="Оцінка" />
                         <TableColumn fx:id="colDate" prefWidth="120.0" text="Дата" />
                     </columns>
@@ -56,14 +65,13 @@
 
                 <HBox alignment="CENTER" spacing="15.0" style="-fx-background-color: white; -fx-background-radius: 8px; -fx-padding: 20px; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.05), 10, 0, 0, 2);">
                     <children>
-                        <TextField fx:id="studentField" prefHeight="35.0" prefWidth="180.0" promptText="Логін студента..." styleClass="input-field" />
-                        <TextField fx:id="subjectField" prefHeight="35.0" prefWidth="180.0" promptText="Назва предмету..." styleClass="input-field" />
-                        <TextField fx:id="gradeField" prefHeight="35.0" prefWidth="100.0" promptText="Оцінка..." styleClass="input-field" />
-                        <Button mnemonicParsing="false" onAction="#handleAddGrade" prefHeight="35.0" styleClass="button" text="Виставити" />
+                        <TextField fx:id="studentField" prefHeight="35.0" prefWidth="180.0" promptText="Логін учня" styleClass="input-field" />
+                        <TextField fx:id="subjectField" prefHeight="35.0" prefWidth="180.0" promptText="Назва предмету" styleClass="input-field" />
+                        <TextField fx:id="gradeField" prefHeight="35.0" prefWidth="100.0" promptText="Оцінка" styleClass="input-field" />
                     </children>
                 </HBox>
 
-                <HBox spacing="10" alignment="CENTER">
+                <HBox alignment="CENTER" spacing="10">
                     <children>
                         <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#handleAddGrade" prefHeight="35.0" styleClass="button" text="Виставити" />
                         <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#handleUpdateGrade" prefHeight="35.0" styleClass="button" text="Оновити" />

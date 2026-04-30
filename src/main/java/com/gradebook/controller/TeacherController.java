@@ -11,6 +11,9 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.collections.transformation.SortedList;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.input.MouseEvent;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -23,8 +26,7 @@ public class TeacherController {
     @FXML private TextField controlTypeField;
     @FXML private TextField searchField;
     @FXML private Label statusLabel;
-
-    @FXML private ComboBox<String> groupFilterComboBox;
+    @FXML private Label groupTitleLabel; // Додай цей Label у Scene Builder, щоб показувати назву класу
 
     @FXML private TableView<Grade> gradeTable;
     @FXML private TableColumn<Grade, String> colStudent;
@@ -41,7 +43,6 @@ public class TeacherController {
         colSubject.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getSubject()));
         colGrade.setCellValueFactory(cellData -> new SimpleObjectProperty<>(cellData.getValue().getGradeValue()));
 
-        // Форматуємо колонку, щоб оцінки відображались без ".0" (як цілі числа)
         colGrade.setCellFactory(column -> new TableCell<Grade, Double>() {
             @Override
             protected void updateItem(Double item, boolean empty) {
@@ -49,22 +50,17 @@ public class TeacherController {
                 if (empty || item == null) {
                     setText(null);
                 } else {
-                    setText(String.valueOf(item.intValue())); // Відкидаємо дробову частину для краси
+                    setText(String.valueOf(item.intValue()));
                 }
             }
         });
 
-        if (colDate != null) {
-            colDate.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getDate()));
-        }
-
-        if (colGroup != null) {
-            colGroup.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getStudentGroup()));
-        }
+        if (colDate != null) colDate.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getDate()));
+        if (colGroup != null) colGroup.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getStudentGroup()));
 
         gradeTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
-        // --- НОВЕ: ЛОГІКА ВИБОРУ РЯДКА ДЛЯ ОНОВЛЕННЯ ---
+        // Логіка вибору рядка
         gradeTable.getSelectionModel().selectedItemProperty().addListener((obs, oldSelection, newSelection) -> {
             if (newSelection != null) {
                 studentField.setText(newSelection.getStudentUsername());
@@ -72,47 +68,47 @@ public class TeacherController {
                 if (controlTypeField != null && newSelection.getControlType() != null) {
                     controlTypeField.setText(newSelection.getControlType());
                 }
-                studentField.setDisable(true); // Блокуємо зміну логіна при редагуванні
+                studentField.setDisable(true);
             }
         });
 
-        String teacherSubject = UserSession.getCurrentUser().getSubject();
-        if (teacherSubject != null && !teacherSubject.isEmpty()) {
-            subjectField.setText(teacherSubject);
-        } else {
-            subjectField.setText("Предмет не задано!");
-        }
+        // Скасування вибору (ESC та клік по фону)
+        gradeTable.addEventFilter(MouseEvent.MOUSE_CLICKED, event -> {
+            if (event.getTarget() instanceof javafx.scene.layout.Region &&
+                    ((javafx.scene.layout.Region)event.getTarget()).getStyleClass().contains("table-view")) {
+                clearFieldsAndSelection();
+            }
+        });
 
+        gradeTable.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+            if (event.getCode() == KeyCode.ESCAPE) {
+                clearFieldsAndSelection();
+            }
+        });
+
+        // Налаштування полів предмета та групи
+        String teacherSubject = UserSession.getCurrentUser().getSubject();
+        subjectField.setText(teacherSubject != null ? teacherSubject : "Предмет не задано!");
         subjectField.setDisable(true);
-        subjectField.setStyle("-fx-opacity: 1; -fx-background-color: #e0e0e0;");
+
+        if (groupTitleLabel != null) {
+            groupTitleLabel.setText("Клас: " + UserSession.getCurrentGroup());
+        }
 
         loadGrades();
     }
 
     private void loadGrades() {
         String teacherSubject = UserSession.getCurrentUser().getSubject();
+        String selectedGroup = UserSession.getCurrentGroup();
+
         List<Grade> allGrades = gradeDAO.getAllGrades();
 
+        // Фільтруємо дані: тільки предмет вчителя ТА тільки обрана група
         List<Grade> myGrades = allGrades.stream()
                 .filter(grade -> teacherSubject != null && teacherSubject.equalsIgnoreCase(grade.getSubject()))
+                .filter(grade -> selectedGroup != null && selectedGroup.equalsIgnoreCase(grade.getStudentGroup()))
                 .collect(Collectors.toList());
-
-        if (groupFilterComboBox != null) {
-            List<String> uniqueGroups = myGrades.stream()
-                    .map(Grade::getStudentGroup)
-                    .distinct()
-                    .collect(Collectors.toList());
-
-            uniqueGroups.add(0, "Всі групи");
-            String currentSelection = groupFilterComboBox.getValue();
-            groupFilterComboBox.setItems(FXCollections.observableArrayList(uniqueGroups));
-
-            if (currentSelection != null && uniqueGroups.contains(currentSelection)) {
-                groupFilterComboBox.setValue(currentSelection);
-            } else {
-                groupFilterComboBox.setValue("Всі групи");
-            }
-        }
 
         ObservableList<Grade> dataList = FXCollections.observableArrayList(myGrades);
         setupSearch(dataList);
@@ -120,31 +116,12 @@ public class TeacherController {
 
     private void setupSearch(ObservableList<Grade> dataList) {
         FilteredList<Grade> filteredData = new FilteredList<>(dataList, b -> true);
-
-        Runnable updatePredicate = () -> {
-            String searchText = searchField.getText() == null ? "" : searchField.getText().toLowerCase();
-            String selectedGroup = groupFilterComboBox != null ? groupFilterComboBox.getValue() : "Всі групи";
-
+        searchField.textProperty().addListener((observable, oldValue, newValue) -> {
             filteredData.setPredicate(grade -> {
-                boolean matchesGroup = true;
-                if (selectedGroup != null && !selectedGroup.equals("Всі групи")) {
-                    matchesGroup = selectedGroup.equals(grade.getStudentGroup());
-                }
-
-                boolean matchesText = true;
-                if (!searchText.isEmpty()) {
-                    matchesText = (grade.getStudentUsername() != null && grade.getStudentUsername().toLowerCase().contains(searchText));
-                }
-
-                return matchesGroup && matchesText;
+                if (newValue == null || newValue.isEmpty()) return true;
+                return grade.getStudentUsername().toLowerCase().contains(newValue.toLowerCase());
             });
-        };
-
-        searchField.textProperty().addListener((observable, oldValue, newValue) -> updatePredicate.run());
-
-        if (groupFilterComboBox != null) {
-            groupFilterComboBox.valueProperty().addListener((observable, oldValue, newValue) -> updatePredicate.run());
-        }
+        });
 
         SortedList<Grade> sortedData = new SortedList<>(filteredData);
         sortedData.comparatorProperty().bind(gradeTable.comparatorProperty());
@@ -152,94 +129,82 @@ public class TeacherController {
     }
 
     @FXML
+    void handleBack(javafx.event.ActionEvent event) {
+        UserSession.setCurrentGroup(null); // Очищаємо вибір групи
+        try {
+            com.gradebook.main.App.changeScene("/com/gradebook/view/TeacherGroupsView.fxml", "Вибір класу");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    @FXML
     void handleAddGrade(javafx.event.ActionEvent event) {
         String student = studentField.getText().trim();
         String subject = subjectField.getText().trim();
         String gradeStr = gradeField.getText().trim();
-
         String controlType = (controlTypeField != null && !controlTypeField.getText().trim().isEmpty())
                 ? controlTypeField.getText().trim() : "Оцінка";
 
-        if (student.isEmpty() || subject.isEmpty() || subject.equals("Предмет не задано!") || gradeStr.isEmpty()) {
-            statusLabel.setStyle("-fx-text-fill: red;");
-            statusLabel.setText("Помилка: Заповніть всі поля!");
+        if (student.isEmpty() || gradeStr.isEmpty()) {
+            showStatus("Помилка: Заповніть всі поля!", true);
             return;
         }
 
         try {
             int gradeValue = Integer.parseInt(gradeStr);
-
             if (gradeValue < 1 || gradeValue > 12) {
-                statusLabel.setStyle("-fx-text-fill: red;");
-                statusLabel.setText("Помилка: Оцінка має бути від 1 до 12!");
+                showStatus("Помилка: Оцінка від 1 до 12!", true);
                 return;
             }
 
-            String currentTeacher = UserSession.getCurrentUser().getUsername();
-            String currentDate = LocalDate.now().toString();
-
-            boolean isAdded = gradeDAO.addGrade(student, subject, gradeValue, controlType, currentTeacher, currentDate);
+            boolean isAdded = gradeDAO.addGrade(student, subject, gradeValue, controlType,
+                    UserSession.getCurrentUser().getUsername(),
+                    LocalDate.now().toString());
 
             if (isAdded) {
-                statusLabel.setStyle("-fx-text-fill: green;");
-                statusLabel.setText("Успішно додано!");
-                clearFields(); // Очищаємо поля після успішного додавання
+                showStatus("Успішно додано!", false);
+                clearFieldsAndSelection();
                 loadGrades();
             } else {
-                statusLabel.setStyle("-fx-text-fill: red;");
-                statusLabel.setText("Помилка: студента не знайдено!");
+                showStatus("Помилка: студента не знайдено!", true);
             }
         } catch (NumberFormatException e) {
-            statusLabel.setStyle("-fx-text-fill: red;");
-            statusLabel.setText("Помилка: Введіть ціле число (без крапок і ком)!");
+            showStatus("Помилка: Введіть число!", true);
         }
     }
 
-    // --- НОВЕ: МЕТОД ДЛЯ ОНОВЛЕННЯ ОЦІНКИ ---
     @FXML
     void handleUpdateGrade(javafx.event.ActionEvent event) {
         Grade selected = gradeTable.getSelectionModel().getSelectedItem();
         if (selected == null) {
-            statusLabel.setStyle("-fx-text-fill: red;");
-            statusLabel.setText("Помилка: Оберіть оцінку в таблиці!");
+            showStatus("Помилка: Оберіть оцінку!", true);
             return;
         }
 
         try {
             int newGrade = Integer.parseInt(gradeField.getText().trim());
-            if (newGrade < 1 || newGrade > 12) {
-                statusLabel.setStyle("-fx-text-fill: red;");
-                statusLabel.setText("Помилка: Оцінка має бути від 1 до 12!");
-                return;
-            }
-
             String newType = (controlTypeField != null && !controlTypeField.getText().trim().isEmpty())
                     ? controlTypeField.getText().trim() : "Оцінка";
 
-            boolean success = gradeDAO.updateGrade(selected.getId(), newGrade, newType);
-
-            if (success) {
-                statusLabel.setStyle("-fx-text-fill: green;");
-                statusLabel.setText("Оцінку успішно змінено!");
-                clearFields();
+            if (gradeDAO.updateGrade(selected.getId(), newGrade, newType)) {
+                showStatus("Оновлено!", false);
+                clearFieldsAndSelection();
                 loadGrades();
-            } else {
-                statusLabel.setStyle("-fx-text-fill: red;");
-                statusLabel.setText("Помилка при оновленні в базі.");
             }
         } catch (NumberFormatException e) {
-            statusLabel.setStyle("-fx-text-fill: red;");
-            statusLabel.setText("Помилка: Введіть ціле число!");
+            showStatus("Помилка числа!", true);
         }
     }
 
-    // --- НОВЕ: ДОПОМІЖНИЙ МЕТОД ДЛЯ ОЧИЩЕННЯ ПОЛІВ ---
-    private void clearFields() {
+    private void clearFieldsAndSelection() {
         studentField.clear();
-        studentField.setDisable(false); // Розблоковуємо поле студента
+        studentField.setDisable(false);
         gradeField.clear();
         if (controlTypeField != null) controlTypeField.clear();
-        gradeTable.getSelectionModel().clearSelection(); // Знімаємо виділення з таблиці
+        gradeTable.getSelectionModel().clearSelection();
+        statusLabel.setText("");
+        statusLabel.setStyle("");
     }
 
     @FXML
@@ -248,21 +213,24 @@ public class TeacherController {
         if (selected != null) {
             gradeDAO.deleteGrade(selected.getId());
             loadGrades();
-            clearFields(); // Очищаємо поля після видалення
-            statusLabel.setStyle("-fx-text-fill: green;");
-            statusLabel.setText("Запис видалено.");
-        } else {
-            statusLabel.setStyle("-fx-text-fill: red;");
-            statusLabel.setText("Оберіть рядок для видалення!");
+            clearFieldsAndSelection();
+            showStatus("Видалено.", false);
         }
     }
 
     @FXML
     void handleLogout(javafx.event.ActionEvent event) {
+        UserSession.cleanUserSession();
         try {
             com.gradebook.main.App.changeScene("/com/gradebook/view/LoginView.fxml", "Авторизація");
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
+
+    private void showStatus(String message, boolean isError) {
+        statusLabel.setText(message);
+        statusLabel.setStyle(isError ? "-fx-text-fill: #D8000C; -fx-background-color: #FFBABA; -fx-padding: 8px;"
+                : "-fx-text-fill: #270; -fx-background-color: #DFF2BF; -fx-padding: 8px;");
     }
 }

@@ -3,12 +3,12 @@ package com.gradebook.controller;
 import com.gradebook.dao.UserDAO;
 import com.gradebook.main.App;
 import com.gradebook.model.User;
+import com.gradebook.model.UserSession;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
-import com.gradebook.main.App;
 
 public class LoginController {
 
@@ -36,15 +36,15 @@ public class LoginController {
         User loggedInUser = userDAO.authenticate(username, password);
 
         if (loggedInUser != null) {
-            com.gradebook.model.UserSession.setCurrentUser(loggedInUser);
+            UserSession.setCurrentUser(loggedInUser);
             try {
                 // Перевіряємо роль і відкриваємо потрібне вікно
                 if (loggedInUser.getRole().equals("ADMIN")) {
                     App.changeScene("/com/gradebook/view/AdminView.fxml", "Панель Адміністратора");
                 } else if (loggedInUser.getRole().equals("TEACHER")) {
-                    App.changeScene("/com/gradebook/view/TeacherView.fxml", "Панель Викладача");
+                    // ТЕПЕР ВЧИТЕЛЬ СПОЧАТКУ ОБИРАЄ КЛАС (ГРУПУ)
+                    App.changeScene("/com/gradebook/view/TeacherGroupsView.fxml", "Вибір класу");
                 } else if (loggedInUser.getRole().equals("STUDENT")) {
-                    // ТЕПЕР СТУДЕНТ МАЄ СВОЄ ВІКНО
                     App.changeScene("/com/gradebook/view/StudentView.fxml", "Кабінет Студента");
                 }
             } catch (Exception e) {

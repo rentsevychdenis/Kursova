@@ -54,7 +54,7 @@ public class StudentController {
 
         if (UserSession.getCurrentUser() != null) {
             String currentStudent = UserSession.getCurrentUser().getUsername();
-            welcomeLabel.setText("Студент: " + currentStudent);
+            welcomeLabel.setText("Учень: " + currentStudent);
             loadAndBuildSubjectCards(currentStudent);
         }
     }

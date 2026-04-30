@@ -25,7 +25,7 @@ public class UserDAO {
                         rs.getString("username"),
                         rs.getString("role"),
                         rs.getString("subject"),
-                        rs.getString("studentGroup") // Зчитуємо групу
+                        rs.getString("student_group") // Зчитуємо групу
                 );
             }
         } catch (SQLException e) {
@@ -49,7 +49,7 @@ public class UserDAO {
                         rs.getString("username"),
                         rs.getString("role"),
                         rs.getString("subject"),
-                        rs.getString("studentGroup") // Зчитуємо групу
+                        rs.getString("student_group") // Зчитуємо групу
                 ));
             }
         } catch (SQLException e) {
@@ -60,7 +60,8 @@ public class UserDAO {
 
     // Головний метод для додавання нового користувача (з 5 параметрами)
     public boolean addUser(String username, String password, String role, String subject, String studentGroup) {
-        String query = "INSERT INTO users (username, password, role, subject, studentGroup) VALUES (?, ?, ?, ?, ?)";
+        // ОСЬ ТУТ ГОЛОВНА ЗМІНА: studentGroup замінено на student_group
+        String query = "INSERT INTO users (username, password, role, subject, student_group) VALUES (?, ?, ?, ?, ?)";
 
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(query)) {
@@ -68,14 +69,12 @@ public class UserDAO {
             pstmt.setString(1, username);
             pstmt.setString(2, password);
             pstmt.setString(3, role);
-            pstmt.setString(4, subject); // Предмет (для вчителя)
-            pstmt.setString(5, studentGroup); // Група (для студента)
+            pstmt.setString(4, subject);
+            pstmt.setString(5, studentGroup);
 
-            int rowsAffected = pstmt.executeUpdate();
-            return rowsAffected > 0;
-
+            return pstmt.executeUpdate() > 0;
         } catch (SQLException e) {
-            System.out.println("Помилка при додаванні користувача: " + e.getMessage());
+            System.err.println("Помилка при додаванні користувача: " + e.getMessage());
             return false;
         }
     }
