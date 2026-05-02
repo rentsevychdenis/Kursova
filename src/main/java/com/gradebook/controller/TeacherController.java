@@ -26,7 +26,7 @@ public class TeacherController {
     @FXML private TextField controlTypeField;
     @FXML private TextField searchField;
     @FXML private Label statusLabel;
-    @FXML private Label groupTitleLabel; // Додай цей Label у Scene Builder, щоб показувати назву класу
+    @FXML private Label groupTitleLabel;
 
     @FXML private TableView<Grade> gradeTable;
     @FXML private TableColumn<Grade, String> colStudent;
@@ -60,7 +60,6 @@ public class TeacherController {
 
         gradeTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
-        // Логіка вибору рядка
         gradeTable.getSelectionModel().selectedItemProperty().addListener((obs, oldSelection, newSelection) -> {
             if (newSelection != null) {
                 studentField.setText(newSelection.getStudentUsername());
@@ -72,7 +71,6 @@ public class TeacherController {
             }
         });
 
-        // Скасування вибору (ESC та клік по фону)
         gradeTable.addEventFilter(MouseEvent.MOUSE_CLICKED, event -> {
             if (event.getTarget() instanceof javafx.scene.layout.Region &&
                     ((javafx.scene.layout.Region)event.getTarget()).getStyleClass().contains("table-view")) {
@@ -86,7 +84,6 @@ public class TeacherController {
             }
         });
 
-        // Налаштування полів предмета та групи
         String teacherSubject = UserSession.getCurrentUser().getSubject();
         subjectField.setText(teacherSubject != null ? teacherSubject : "Предмет не задано!");
         subjectField.setDisable(true);
@@ -104,7 +101,6 @@ public class TeacherController {
 
         List<Grade> allGrades = gradeDAO.getAllGrades();
 
-        // Фільтруємо дані: тільки предмет вчителя ТА тільки обрана група
         List<Grade> myGrades = allGrades.stream()
                 .filter(grade -> teacherSubject != null && teacherSubject.equalsIgnoreCase(grade.getSubject()))
                 .filter(grade -> selectedGroup != null && selectedGroup.equalsIgnoreCase(grade.getStudentGroup()))
@@ -130,7 +126,7 @@ public class TeacherController {
 
     @FXML
     void handleBack(javafx.event.ActionEvent event) {
-        UserSession.setCurrentGroup(null); // Очищаємо вибір групи
+        UserSession.setCurrentGroup(null);
         try {
             com.gradebook.main.App.changeScene("/com/gradebook/view/TeacherGroupsView.fxml", "Вибір класу");
         } catch (Exception e) {

@@ -1,24 +1,20 @@
-/* Головний фон програми і базовий шрифт */
 .root {
     -fx-background-color: #F8F9FA;
     -fx-font-family: "Segoe UI", "Open Sans", Helvetica, Arial, sans-serif;
     -fx-font-size: 14px;
 }
 
-/* Сучасні заголовки */
 .header-label {
     -fx-font-size: 24px;
     -fx-font-weight: bold;
     -fx-text-fill: #2B2D42;
 }
 
-/* Вторинний текст (підказки) */
 .secondary-text {
     -fx-text-fill: #8D99AE;
     -fx-font-size: 12px;
 }
 
-/* Дизайн кнопок: плоскі, скруглені, з ефектом при наведенні */
 .button {
     -fx-background-color: #4361EE;
     -fx-text-fill: white;
@@ -34,7 +30,6 @@
     -fx-effect: dropshadow(three-pass-box, rgba(67, 97, 238, 0.3), 10, 0, 0, 4);
 }
 
-/* Кнопка виходу (червона) */
 .danger-button {
     -fx-background-color: #EF233C;
 }
@@ -44,7 +39,6 @@
     -fx-effect: dropshadow(three-pass-box, rgba(239, 35, 60, 0.3), 10, 0, 0, 4);
 }
 
-/* Оновлений, чистий вигляд таблиці */
 .table-view {
     -fx-background-color: white;
     -fx-background-radius: 10px;
@@ -68,7 +62,7 @@
 }
 
 .table-row-cell {
-    -fx-cell-size: 40px; /* Робимо рядки вищими і зручнішими */
+    -fx-cell-size: 40px;
 }
 
 .table-row-cell:odd {
@@ -91,7 +85,6 @@
     -fx-border-width: 1px;
 }
 
-/* Ефект "підняття" картки при наведенні */
 .subject-card:hover {
     -fx-effect: dropshadow(three-pass-box, rgba(67, 97, 238, 0.15), 15, 0, 0, 4);
     -fx-border-color: #4361EE;
@@ -108,7 +101,6 @@
     -fx-text-fill: #8D99AE;
 }
 
-/* Робимо прокрутку невидимою, щоб інтерфейс був чистішим */
 .scroll-pane {
     -fx-background-color: transparent;
 }
@@ -116,12 +108,10 @@
     -fx-background-color: transparent;
 }
 
-/* Змінюємо колір фону виділеного рядка таблиці */
 .table-view .table-row-cell:selected {
-    -fx-background-color: #4A6EE0; /* Темніший синій, схожий на кнопку */
+    -fx-background-color: #4A6EE0;
 }
 
-/* Гарантуємо, що текст у виділеному рядку буде білим */
 .table-view .table-row-cell:selected .table-cell {
     -fx-text-fill: white;
 }

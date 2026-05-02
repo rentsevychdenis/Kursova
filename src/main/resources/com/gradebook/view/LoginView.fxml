@@ -18,8 +18,8 @@
 
         <VBox alignment="CENTER" maxWidth="280.0" spacing="15.0">
             <children>
-                <TextField fx:id="usernameField" prefHeight="35.0" promptText="Введіть логін..." styleClass="input-field" />
-                <PasswordField fx:id="passwordField" prefHeight="35.0" promptText="Введіть пароль..." styleClass="input-field" />
+                <TextField fx:id="usernameField" prefHeight="35.0" promptText="Введіть логін" styleClass="input-field" />
+                <PasswordField fx:id="passwordField" prefHeight="35.0" promptText="Введіть пароль" styleClass="input-field" />
                 <Button mnemonicParsing="false" onAction="#handleLoginButtonAction" prefHeight="40.0" prefWidth="280.0" styleClass="button" text="УВІЙТИ" />
             </children>
         </VBox>

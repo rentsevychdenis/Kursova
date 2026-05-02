@@ -25,7 +25,7 @@ public class UserDAO {
                         rs.getString("username"),
                         rs.getString("role"),
                         rs.getString("subject"),
-                        rs.getString("student_group") // Зчитуємо групу
+                        rs.getString("student_group")
                 );
             }
         } catch (SQLException e) {
@@ -34,7 +34,6 @@ public class UserDAO {
         return null;
     }
 
-    // Метод для отримання всіх користувачів з бази
     public java.util.List<User> getAllUsers() {
         java.util.List<User> users = new java.util.ArrayList<>();
         String query = "SELECT * FROM users";
@@ -49,7 +48,7 @@ public class UserDAO {
                         rs.getString("username"),
                         rs.getString("role"),
                         rs.getString("subject"),
-                        rs.getString("student_group") // Зчитуємо групу
+                        rs.getString("student_group")
                 ));
             }
         } catch (SQLException e) {
@@ -58,9 +57,7 @@ public class UserDAO {
         return users;
     }
 
-    // Головний метод для додавання нового користувача (з 5 параметрами)
     public boolean addUser(String username, String password, String role, String subject, String studentGroup) {
-        // ОСЬ ТУТ ГОЛОВНА ЗМІНА: studentGroup замінено на student_group
         String query = "INSERT INTO users (username, password, role, subject, student_group) VALUES (?, ?, ?, ?, ?)";
 
         try (Connection conn = DatabaseConnection.getConnection();
@@ -79,7 +76,6 @@ public class UserDAO {
         }
     }
 
-    // ПЕРЕВАНТАЖЕНІ МЕТОДИ (щоб не зламати AdminController)
     public boolean addUser(String username, String password, String role, String subject) {
         return addUser(username, password, role, subject, null);
     }
@@ -88,7 +84,6 @@ public class UserDAO {
         return addUser(username, password, role, null, null);
     }
 
-    // Метод для видалення користувача
     public boolean deleteUser(String username) {
         String query = "DELETE FROM users WHERE username = ?";
 

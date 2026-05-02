@@ -38,11 +38,9 @@ public class LoginController {
         if (loggedInUser != null) {
             UserSession.setCurrentUser(loggedInUser);
             try {
-                // Перевіряємо роль і відкриваємо потрібне вікно
                 if (loggedInUser.getRole().equals("ADMIN")) {
                     App.changeScene("/com/gradebook/view/AdminView.fxml", "Панель Адміністратора");
                 } else if (loggedInUser.getRole().equals("TEACHER")) {
-                    // ТЕПЕР ВЧИТЕЛЬ СПОЧАТКУ ОБИРАЄ КЛАС (ГРУПУ)
                     App.changeScene("/com/gradebook/view/TeacherGroupsView.fxml", "Вибір класу");
                 } else if (loggedInUser.getRole().equals("STUDENT")) {
                     App.changeScene("/com/gradebook/view/StudentView.fxml", "Кабінет Студента");

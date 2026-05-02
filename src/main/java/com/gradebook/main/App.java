@@ -25,15 +25,12 @@ public class App extends Application {
 
         Scene scene = new Scene(root, 400, 300);
 
-        // --- ДОДАЄМО ІКОНКУ ВІКНА ---
         try {
-            // Шукаємо файл icon.png у папці src/main/resources/images/
             Image applicationIcon = new Image(getClass().getResourceAsStream("/images/logo.png"));
             stage.getIcons().add(applicationIcon);
         } catch (Exception e) {
             System.out.println("Помилка завантаження іконки. Перевірте, чи існує файл src/main/resources/images/logo.png");
         }
-        // -----------------------------
 
         stage.setTitle("Електронний журнал успішності - Авторизація");
         stage.setScene(scene);

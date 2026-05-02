@@ -31,11 +31,9 @@ public class AdminController {
     @FXML
     private TableColumn<User, String> colGroup;
 
-    // --- ПОЛЕ ПОШУКУ ---
     @FXML
     private TextField searchField;
 
-    // ЕЛЕМЕНТИ ФОРМИ ДОДАВАННЯ
     @FXML
     private TextField newUsernameField;
     @FXML
@@ -53,7 +51,6 @@ public class AdminController {
 
     @FXML
     public void initialize() {
-        // Налаштовуємо колонки
         colId.setCellValueFactory(cellData -> new javafx.beans.property.SimpleObjectProperty<>(cellData.getValue().getId()));
         colUsername.setCellValueFactory(cellData -> new javafx.beans.property.SimpleStringProperty(cellData.getValue().getUsername()));
         colRole.setCellValueFactory(cellData -> new javafx.beans.property.SimpleStringProperty(cellData.getValue().getRole()));
@@ -66,21 +63,16 @@ public class AdminController {
             colGroup.setCellValueFactory(cellData -> new javafx.beans.property.SimpleStringProperty(cellData.getValue().getStudentGroup()));
         }
 
-        // Прибираємо пусту колонку справа
         userTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
-        // Заповнюємо випадаючий список ролей
         roleComboBox.setItems(FXCollections.observableArrayList("STUDENT", "TEACHER", "ADMIN"));
 
-        // Приховуємо додаткові поля за замовчуванням
         if (newSubjectField != null) newSubjectField.setVisible(false);
         if (newGroupField != null) newGroupField.setVisible(false);
 
-        // Очищаємо статус на старті
         statusLabel.setText("");
         statusLabel.setStyle("-fx-background-color: transparent;");
 
-        // Динамічна логіка показу полів залежно від ролі
         roleComboBox.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
             if ("TEACHER".equals(newValue)) {
                 if (newSubjectField != null) {
@@ -100,7 +92,6 @@ public class AdminController {
             }
         });
 
-        // Завантажуємо дані з бази
         loadUsers();
     }
 
@@ -108,11 +99,9 @@ public class AdminController {
         List<User> users = userDAO.getAllUsers();
         ObservableList<User> userList = FXCollections.observableArrayList(users);
 
-        // Налаштовуємо пошукову систему
         setupSearch(userList);
     }
 
-    // --- ЛОГІКА ПОШУКУ ТА ФІЛЬТРАЦІЇ ---
     private void setupSearch(ObservableList<User> userList) {
         FilteredList<User> filteredData = new FilteredList<>(userList, b -> true);
 
@@ -143,11 +132,9 @@ public class AdminController {
         userTable.setItems(sortedData);
     }
 
-    // --- Зручний метод для красивих повідомлень ---
     private void showStatus(String message, boolean isError) {
         statusLabel.setText(message);
         if (isError) {
-            // Червоний стиль (Помилка)
             statusLabel.setStyle("-fx-text-fill: #D8000C; " +
                     "-fx-background-color: #FFBABA; " +
                     "-fx-border-color: #D8000C; " +
@@ -156,7 +143,6 @@ public class AdminController {
                     "-fx-border-radius: 5px; " +
                     "-fx-font-weight: bold;");
         } else {
-            // Зелений стиль (Успіх)
             statusLabel.setStyle("-fx-text-fill: #270; " +
                     "-fx-background-color: #DFF2BF; " +
                     "-fx-border-color: #270; " +
@@ -222,7 +208,6 @@ public class AdminController {
             return;
         }
 
-        // Залишаємо вікно підтвердження для безпеки
         Alert confirmAlert = new Alert(AlertType.CONFIRMATION);
         confirmAlert.setTitle("Підтвердження дії");
         confirmAlert.setHeaderText(null);
@@ -230,8 +215,6 @@ public class AdminController {
 
         Optional<ButtonType> result = confirmAlert.showAndWait();
         if (result.isPresent() && result.get() == ButtonType.OK) {
-
-            // Якщо адмін натиснув "ОК", видаляємо
             if (userDAO.deleteUser(selectedUser.getUsername())) {
                 showStatus("Користувача видалено!", false);
                 loadUsers();

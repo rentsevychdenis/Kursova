@@ -2,7 +2,7 @@ package com.gradebook.model;
 
 public class UserSession {
     private static User currentUser;
-    private static String currentGroup; // Додано поле для збереження обраного класу
+    private static String currentGroup;
 
     public static void setCurrentUser(User user) {
         currentUser = user;
@@ -12,7 +12,6 @@ public class UserSession {
         return currentUser;
     }
 
-    // --- НОВІ МЕТОДИ ДЛЯ ОБРАНОЇ ГРУПИ ---
     public static void setCurrentGroup(String group) {
         currentGroup = group;
     }
@@ -22,7 +21,7 @@ public class UserSession {
     }
 
     public static void cleanUserSession() {
-        currentUser = null; // Очищаємо користувача при виході з системи
-        currentGroup = null; // Очищаємо обрану групу при виході
+        currentUser = null;
+        currentGroup = null;
     }
 }

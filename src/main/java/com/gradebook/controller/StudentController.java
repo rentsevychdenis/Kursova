@@ -103,7 +103,7 @@ public class StudentController {
     }
 
     private void showSubjectDetails(String subject, List<Grade> grades, String averageFormatted) {
-        this.currentSubjectName = subject; // Запам'ятовуємо назву предмета для експорту
+        this.currentSubjectName = subject;
         detailSubjectLabel.setText("Предмет: " + subject + " (Середній бал: " + averageFormatted + ")");
 
         ObservableList<Grade> observableGrades = FXCollections.observableArrayList(grades);
@@ -133,12 +133,10 @@ public class StudentController {
             try (FileOutputStream fos = new FileOutputStream(file);
                  OutputStreamWriter osw = new OutputStreamWriter(fos, StandardCharsets.UTF_8)) {
 
-                // Додаємо BOM (Byte Order Mark), щоб Excel розумів UTF-8 (українські літери)
                 fos.write(0xef);
                 fos.write(0xbb);
                 fos.write(0xbf);
 
-                // Заголовки таблиці (розділювач - крапка з комою для Excel)
                 osw.write("Дата виставлення;Оцінка\n");
 
                 for (Grade grade : gradesTable.getItems()) {

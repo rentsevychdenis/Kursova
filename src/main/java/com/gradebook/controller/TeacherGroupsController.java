@@ -58,24 +58,19 @@ public class TeacherGroupsController {
    }
 
    private VBox createGroupCard(String groupName, String subject) {
-      // Створюємо картку-контейнер
       VBox card = new VBox();
-      card.getStyleClass().add("subject-card"); // Твій CSS клас для картки
-      card.setMaxWidth(450); // Щоб картки не розтягувалися на весь екран
+      card.getStyleClass().add("subject-card");
+      card.setMaxWidth(450);
       card.setSpacing(5);
 
-      // Головний заголовок картки
       Label titleLabel = new Label("Клас: " + groupName);
-      titleLabel.getStyleClass().add("subject-title"); // Твій CSS клас для заголовка
+      titleLabel.getStyleClass().add("subject-title");
 
-      // Підзаголовок (використовуємо твій клас teacher-name для вторинного тексту)
       Label subtitleLabel = new Label("Предмет: " + subject);
       subtitleLabel.getStyleClass().add("teacher-name");
 
-      // Додаємо текст у картку
       card.getChildren().addAll(titleLabel, subtitleLabel);
 
-      // Дія при кліку на картку
       card.setOnMouseClicked(event -> {
          UserSession.setCurrentGroup(groupName);
          openGradesPanel();
