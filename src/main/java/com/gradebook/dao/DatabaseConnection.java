@@ -10,7 +10,7 @@ public class DatabaseConnection {
     private static final String PORT = "6543";
     private static final String DB_NAME = "postgres";
     private static final String USER = "postgres.folsmxtpsovanpiokbrv";
-    private static final String PASSWORD = "wkw321nmb645ker098";
+    private static final String PASSWORD = "...";
 
     private static final String URL = "jdbc:postgresql://" + HOST + ":" + PORT + "/" + DB_NAME + "?prepareThreshold=0";
 
